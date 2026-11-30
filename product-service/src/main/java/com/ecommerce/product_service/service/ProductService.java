@@ -1,0 +1,85 @@
+package com.ecommerce.product_service.service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.ecommerce.product_service.dto.ProductRequest;
+import com.ecommerce.product_service.dto.ProductResponse;
+import com.ecommerce.product_service.entity.Product;
+import com.ecommerce.product_service.exception.ProductNotFoundException;
+import com.ecommerce.product_service.repository.ProductRepository;
+
+@Service
+@Transactional(readOnly = true)
+public class ProductService {
+    private final ProductRepository productRepository;
+
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
+
+    public ProductResponse getProductById(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ProductNotFoundException("Product Not Found for the Product Id " + productId));
+        return mapProductResponse(product);
+    }
+
+    public List<ProductResponse> getAllProducts() {
+        return mapProductResponseList(productRepository.findAll());
+    }
+
+    public List<ProductResponse> getProductsByName(String productName) {
+        return mapProductResponseList(productRepository.findByNameIgnoreCase(productName));
+    }
+
+    @Transactional
+    public ProductResponse createProduct(ProductRequest productRequest) {
+        return mapProductResponse(productRepository.save(mapProductObject(new Product(), productRequest)));
+    }
+
+    @Transactional
+    public ProductResponse updateProduct(Long productId, ProductRequest productRequest) {
+        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(
+                "Can not update the product as the product id is not found, Product ID: " + productId));
+        product = mapProductObject(product, productRequest);
+        return mapProductResponse(product);
+    }
+
+    @Transactional
+    public void deleteProduct(Long productId) {
+        int deletedProductCount = productRepository.deleteProductById(productId);
+        if (deletedProductCount == 0) {
+            throw new ProductNotFoundException(
+                    "Can not delete the product as the product id is not found, Product ID: " + productId);
+        }
+    }
+
+    private List<ProductResponse> mapProductResponseList(List<Product> productList) {
+        List<ProductResponse> productResponseList = new ArrayList<>();
+        for (Product product : productList) {
+            productResponseList.add(mapProductResponse(product));
+        }
+        return productResponseList;
+    }
+
+    private ProductResponse mapProductResponse(Product product) {
+        ProductResponse productResponse = new ProductResponse();
+        productResponse.setId(product.getId());
+        productResponse.setName(product.getName());
+        productResponse.setDescription(product.getDescription());
+        productResponse.setPrice(product.getPrice());
+        productResponse.setStockQuantity(product.getStockQuantity());
+        return productResponse;
+    }
+
+    private Product mapProductObject(Product product, ProductRequest productRequest) {
+        product.setName(productRequest.getName());
+        product.setDescription(productRequest.getDescription());
+        product.setPrice(productRequest.getPrice());
+        product.setStockQuantity(productRequest.getStockQuantity());
+        return product;
+    }
+}
