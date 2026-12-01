@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.product_service.dto.ProductRequest;
 import com.ecommerce.product_service.dto.ProductResponse;
 import com.ecommerce.product_service.entity.Product;
+import com.ecommerce.product_service.entity.ProductStatus;
 import com.ecommerce.product_service.exception.ProductNotFoundException;
 import com.ecommerce.product_service.repository.ProductRepository;
 
@@ -37,14 +38,17 @@ public class ProductService {
 
     @Transactional
     public ProductResponse createProduct(ProductRequest productRequest) {
-        return mapProductResponse(productRepository.save(mapProductObject(new Product(), productRequest)));
+        Product newProduct = new Product();
+        newProduct.setProductStatus(ProductStatus.ACTIVE);
+        return mapProductResponse(productRepository.save(mapProductObject(newProduct, productRequest)));
     }
 
     @Transactional
     public ProductResponse updateProduct(Long productId, ProductRequest productRequest) {
         Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(
                 "Can not update the product as the product id is not found, Product ID: " + productId));
-        product = mapProductObject(product, productRequest);
+        mapProductObject(product, productRequest);
+        productRepository.flush();
         return mapProductResponse(product);
     }
 
@@ -72,6 +76,10 @@ public class ProductService {
         productResponse.setDescription(product.getDescription());
         productResponse.setPrice(product.getPrice());
         productResponse.setStockQuantity(product.getStockQuantity());
+        productResponse.setCreatedAt(product.getCreatedAt());
+        productResponse.setUpdatedAt(product.getUpdatedAt());
+        productResponse.setSku(product.getSku());
+        productResponse.setProductStatus(product.getProductStatus());
         return productResponse;
     }
 
@@ -80,6 +88,7 @@ public class ProductService {
         product.setDescription(productRequest.getDescription());
         product.setPrice(productRequest.getPrice());
         product.setStockQuantity(productRequest.getStockQuantity());
+        product.setSku(productRequest.getSku());
         return product;
     }
 }
