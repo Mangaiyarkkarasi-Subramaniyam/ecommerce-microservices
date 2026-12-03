@@ -3,6 +3,7 @@ package com.ecommerce.product_service.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,6 +11,7 @@ import com.ecommerce.product_service.dto.ProductRequest;
 import com.ecommerce.product_service.dto.ProductResponse;
 import com.ecommerce.product_service.entity.Product;
 import com.ecommerce.product_service.entity.ProductStatus;
+import com.ecommerce.product_service.exception.DuplicateSkuException;
 import com.ecommerce.product_service.exception.ProductNotFoundException;
 import com.ecommerce.product_service.repository.ProductRepository;
 
@@ -38,9 +40,19 @@ public class ProductService {
 
     @Transactional
     public ProductResponse createProduct(ProductRequest productRequest) {
+        ProductResponse productResponse = new ProductResponse();
         Product newProduct = new Product();
         newProduct.setProductStatus(ProductStatus.ACTIVE);
-        return mapProductResponse(productRepository.save(mapProductObject(newProduct, productRequest)));
+        try {
+            productResponse = mapProductResponse(productRepository.save(mapProductObject(newProduct, productRequest)));
+        } catch (DataIntegrityViolationException ex) {
+            if (ex.getMessage().contains("uk_products_sku")) {
+                throw new DuplicateSkuException("SKU " + productRequest.getSku() + " already exists");
+            } else {
+                throw ex;
+            }
+        }
+        return productResponse;
     }
 
     @Transactional
@@ -48,7 +60,17 @@ public class ProductService {
         Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(
                 "Can not update the product as the product id is not found, Product ID: " + productId));
         mapProductObject(product, productRequest);
-        productRepository.flush();
+        try {
+            productRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            if (ex.getMessage().contains("uk_products_sku")) {
+                throw new DuplicateSkuException("SKU " + productRequest.getSku()
+                        + " is already used by another product");
+            } else {
+                throw ex;
+            }
+        }
+
         return mapProductResponse(product);
     }
 

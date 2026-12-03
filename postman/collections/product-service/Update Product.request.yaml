@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products/1"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Wireless Mouse\",\r
+
+    \  \"description\": \"Ergonomic 2.4 GHz wireless mouse\",\r
+
+    \  \"price\": 799.00,\r
+
+    \  \"stockQuantity\": 70,\r
+
+    \  \"sku\": \"MOU-WL-002\"\r
+
+    }"
+order: 3000

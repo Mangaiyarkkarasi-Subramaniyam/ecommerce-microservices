@@ -16,11 +16,19 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "products")
+@Table
+(
+    name = "products", 
+    uniqueConstraints = {
+        @UniqueConstraint (name="uk_products_sku", 
+        columnNames={"sku"})
+    }
+)
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,7 +54,7 @@ public class Product {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    @Column(name = "sku", nullable = false, unique = true, length = 50)
+    @Column(name = "sku", nullable = false, length = 50)
     private String sku;
 
     @Enumerated(EnumType.STRING)

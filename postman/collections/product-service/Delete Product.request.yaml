@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products/9"
+method: DELETE
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Wireless Mouse\",\r
+
+    \  \"description\": \"Ergonomic 2.4 GHz wireless mouse\",\r
+
+    \  \"price\": 799.00,\r
+
+    \  \"stockQuantity\": 50,\r
+
+    \  \"sku\": \"MOU-WL-001\"\r
+
+    }"
+order: 2111

@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"      \",\r
+
+    \  \"description\": \"   \",\r
+
+    \  \"price\": fghfgh,\r
+
+    \  \"stockQuantity\": 5000,\r
+
+    \  \"sku\": \"MOU-WL-001\"\r
+
+    }"
+order: 1000
