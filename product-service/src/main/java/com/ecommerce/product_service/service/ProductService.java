@@ -1,7 +1,9 @@
 package com.ecommerce.product_service.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,10 @@ public class ProductService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ProductNotFoundException("Product Not Found for the Product Id " + productId));
         return mapProductResponse(product);
+    }
+
+    public Map<Long, ProductResponse> getProductsByIds(List<Long> productIds){
+        return mapProductductResponseWithId(productRepository.findAllById(productIds));
     }
 
     public List<ProductResponse> getAllProducts() {
@@ -89,6 +95,14 @@ public class ProductService {
             productResponseList.add(mapProductResponse(product));
         }
         return productResponseList;
+    }
+
+    private Map<Long, ProductResponse> mapProductductResponseWithId(List<Product> productList){
+        Map<Long, ProductResponse> productResponseMap = new HashMap<>();
+        for (Product product : productList) {
+            productResponseMap.put(product.getId(), mapProductResponse(product));
+        }
+        return productResponseMap;
     }
 
     private ProductResponse mapProductResponse(Product product) {

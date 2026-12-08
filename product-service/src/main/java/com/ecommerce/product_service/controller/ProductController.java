@@ -2,6 +2,7 @@ package com.ecommerce.product_service.controller;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,6 +39,11 @@ public class ProductController {
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getProductById(id));
+    }
+
+    @PostMapping ("/batch")
+    public ResponseEntity<Map<Long, ProductResponse>> getProductsByIds(@RequestBody List<Long> ids){
+        return ResponseEntity.ok(productService.getProductsByIds(ids));
     }
 
     @GetMapping("/search")
