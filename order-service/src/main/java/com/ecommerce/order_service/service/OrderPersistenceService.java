@@ -1,7 +1,6 @@
 package com.ecommerce.order_service.service;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
@@ -13,6 +12,8 @@ import com.ecommerce.order_service.dto.OrderRequest;
 import com.ecommerce.order_service.entity.Order;
 import com.ecommerce.order_service.entity.OrderItem;
 import com.ecommerce.order_service.entity.OrderStatus;
+import com.ecommerce.order_service.exception.OrderNotFoundException;
+import com.ecommerce.order_service.exception.OrderNotInPendingException;
 import com.ecommerce.order_service.repository.OrderRepository;
 
 @Service
@@ -22,6 +23,11 @@ public class OrderPersistenceService {
 
     OrderPersistenceService(OrderRepository orderRepository) {
         this.orderRepository = orderRepository;
+    }
+
+    public Order getOrderById(Long orderId) {
+        return orderRepository.findByIdWithItems(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order Not Found for the Order Id " + orderId));
     }
 
     @Transactional
@@ -46,5 +52,18 @@ public class OrderPersistenceService {
         }
         order.setTotalAmount(totalAmount);
         return orderRepository.save(order);
+    }
+
+    @Transactional
+    public Order cancelOrderById(Long orderId) {
+        Order order = orderRepository.findByIdWithItems(orderId).orElseThrow(() -> new OrderNotFoundException(
+                "Can not cancel the order as the order id is not found, Order ID: " + orderId));
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new OrderNotInPendingException("The Order, order id- " + orderId
+                    + " can not be cancelled as order not in pending state.");
+        }
+        // Dirty checking: Hibernate writes the new status (and @Version, updatedAt) at commit
+        order.setStatus(OrderStatus.CANCELLED);
+        return order;
     }
 }

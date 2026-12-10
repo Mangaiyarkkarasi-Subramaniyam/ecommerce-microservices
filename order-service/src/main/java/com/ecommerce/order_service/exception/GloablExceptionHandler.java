@@ -13,14 +13,23 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.ResourceAccessException;
 
 @RestControllerAdvice
 public class GloablExceptionHandler {
 
     @ExceptionHandler(ProductUnavailableException.class)
     public ProblemDetail handleProductNotFound(ProductUnavailableException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
+                ex.getMessage());
         problemDetail.setTitle("Product Unavailable");
+        return problemDetail;
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ProblemDetail handleOrderNotFound(OrderNotFoundException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problemDetail.setTitle("Order Not Found");
         return problemDetail;
     }
 
@@ -30,6 +39,15 @@ public class GloablExceptionHandler {
         problemDetail.setTitle("Insufficient Stock");
         return problemDetail;
     }
+
+    @ExceptionHandler(OrderNotInPendingException.class)
+    public ProblemDetail handleOrderNotInPending(OrderNotInPendingException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problemDetail.setTitle("Order Not Cancellable");
+        return problemDetail;
+    }
+
+    
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
@@ -56,6 +74,14 @@ public class GloablExceptionHandler {
         return problemDetail;
     }
 
+    @ExceptionHandler(ResourceAccessException.class)
+    public ProblemDetail handleResourceAccess(ResourceAccessException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "The requested service is unavailable");
+        problemDetail.setTitle("Service Unavailable");
+        return problemDetail;
+    }
+
     private Map<String, List<String>> allErrors(MethodArgumentNotValidException ex) {
         Map<String, List<String>> errors = new HashMap<>();
         List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
@@ -66,5 +92,4 @@ public class GloablExceptionHandler {
 
         return errors;
     }
-
 }

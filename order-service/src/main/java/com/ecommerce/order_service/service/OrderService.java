@@ -29,6 +29,11 @@ public class OrderService {
         this.orderPersistenceService = orderPersistenceService;
     }
 
+    public OrderResponse getOrderById(Long orderId) {
+        Order order = orderPersistenceService.getOrderById(orderId);
+        return buildOrderResponse(order);
+    }
+
     public OrderResponse createOrderOrchestration(OrderRequest orderRequest) {
         // 1. Extract unique product IDs to fetch from Product Service
         List<Long> productIds = orderRequest.orderItems()
@@ -38,17 +43,18 @@ public class OrderService {
                 .toList();
         Map<Long, ProductDetails> productDetailsMap = productClient.getProductsByIds(productIds);
 
-        // 2. Collect list (productUnavailableIds) of product ids whose product status is not active or the product itself is not available
+        // 2. Collect list (productUnavailableIds) of product ids whose product status
+        // is not active or the product itself is not available
         List<Long> productUnavailableIds = productIds.stream()
                 .filter(id -> !productDetailsMap.containsKey(id))
                 .collect(Collectors.toCollection(ArrayList::new));
-            
+
         productDetailsMap.forEach((productId, productDetails) -> {
-            if(!productDetails.productStatus().equalsIgnoreCase("ACTIVE")){
+            if (!"ACTIVE".equalsIgnoreCase(productDetails.productStatus())) {
                 productUnavailableIds.add(productId);
             }
         });
-       
+
         if (!productUnavailableIds.isEmpty()) {
             throw new ProductUnavailableException("Products unavailable for IDs: " + productUnavailableIds);
         }
@@ -67,13 +73,17 @@ public class OrderService {
                         + ", available: " + product.stockQuantity() + ")");
             }
         });
-        
+
         if (!stockErrors.isEmpty()) {
             throw new InsufficientStockException("Insufficient stock for: " + String.join("; ", stockErrors));
         }
 
         Order order = orderPersistenceService.createOrder(orderRequest, productDetailsMap);
         return buildOrderResponse(order);
+    }
+
+    public OrderResponse cancelOrderById(Long orderId) {
+        return buildOrderResponse(orderPersistenceService.cancelOrderById(orderId));
     }
 
     private OrderResponse buildOrderResponse(Order order) {
@@ -101,7 +111,6 @@ public class OrderService {
                 item.getProductName(),
                 item.getUnitPrice(),
                 item.getQuantity(),
-                lineTotal
-        );
+                lineTotal);
     }
 }

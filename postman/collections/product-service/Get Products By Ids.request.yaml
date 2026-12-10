@@ -1,4 +1,7 @@
 $kind: http-request
-url: "{{baseUrl}}/api/products"
-method: GET
+url: "{{baseUrl}}/api/products/batch"
+method: POST
+body:
+  type: json
+  content: "[1, 10, 999]"
 order: 5348
