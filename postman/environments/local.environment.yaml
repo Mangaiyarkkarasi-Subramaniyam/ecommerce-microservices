@@ -4,3 +4,5 @@ values:
     value: 'http://localhost:8081'
   - key: order-service-baseURL
     value: 'http://localhost:8082'
+  - key: gateway-baseURL
+    value: ''
