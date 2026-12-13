@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{order-service-baseURL}}/api/orders"
+method: GET
+order: 7000

@@ -18,6 +18,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.ecommerce.product_service.dto.ProductRequest;
 import com.ecommerce.product_service.dto.ProductResponse;
+import com.ecommerce.product_service.dto.StockUpdateRequest;
 import com.ecommerce.product_service.service.ProductService;
 
 import jakarta.validation.Valid;
@@ -71,6 +72,19 @@ public class ProductController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/stock/reduce")
+    public ResponseEntity<Void> reduceStockQuantity(@Valid @RequestBody List<@Valid StockUpdateRequest> stockUpdateRequest) {
+        //return ResponseEntity.ok(productService.reduceStock(stockReduceRequestList));
+        productService.reduceStock(stockUpdateRequest);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/stock/restore")
+    public ResponseEntity<Void> restoreStockQuantity(@Valid @RequestBody List<@Valid StockUpdateRequest> stockUpdateRequest) {
+        productService.restoreStock(stockUpdateRequest);
         return ResponseEntity.noContent().build();
     }
 }

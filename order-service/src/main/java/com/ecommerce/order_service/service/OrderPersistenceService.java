@@ -1,6 +1,7 @@
 package com.ecommerce.order_service.service;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
@@ -28,6 +29,10 @@ public class OrderPersistenceService {
     public Order getOrderById(Long orderId) {
         return orderRepository.findByIdWithItems(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order Not Found for the Order Id " + orderId));
+    }
+
+    public List<Order> getAllOrders(){
+        return orderRepository.findAll();
     }
 
     @Transactional
