@@ -14,6 +14,11 @@ spring:
               uri: lb://order-service
               predicates:
                 - Path=/api/orders/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/ecommerce
 server:
   port: 8080
 

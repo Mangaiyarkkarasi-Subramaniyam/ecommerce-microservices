@@ -1,4 +1,8 @@
 $kind: http-request
-url: "{{baseUrl}}/api/products"
+url: "{{gateway-baseURL}}/api/products"
 method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{access_token}}"
 order: 6000

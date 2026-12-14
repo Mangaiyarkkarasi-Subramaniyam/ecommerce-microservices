@@ -1,0 +1,26 @@
+$kind: http-request
+url: http://localhost:8180/realms/ecommerce/protocol/openid-connect/token
+method: POST
+body:
+  type: urlencoded
+  content:
+    - key: grant_type
+      value: password
+      disabled: false
+    - key: client_id
+      value: ecommerce-app
+      disabled: false
+    - key: username
+      value: admin1
+      disabled: false
+    - key: password
+      value: admin1
+      disabled: false
+    - key: scope
+      value: openid
+      disabled: true
+scripts:
+  - type: afterResponse
+    code: pm.environment.set("access_token", pm.response.json().access_token);
+    language: text/javascript
+order: 1000

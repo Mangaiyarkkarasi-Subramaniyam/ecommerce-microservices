@@ -6,3 +6,5 @@ values:
     value: 'http://localhost:8082'
   - key: gateway-baseURL
     value: ''
+  - key: access_token
+    value: ''
