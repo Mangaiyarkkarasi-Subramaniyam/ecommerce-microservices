@@ -37,10 +37,11 @@ public class OrderPersistenceService {
 
     @Transactional
     public Order createOrder(OrderRequest orderRequest,
-            Map<Long, ProductDetails> productDetailsMap) {
+            Map<Long, ProductDetails> productDetailsMap, String userId) {
         Order order = new Order();
         BigDecimal totalAmount = new BigDecimal("0.00");
         order.setStatus(OrderStatus.PENDING);
+        order.setUserId(userId);
         for (OrderItemRequest orderItemRequest : orderRequest.orderItems()) {
             if (productDetailsMap.containsKey(orderItemRequest.productId())) {
                 ProductDetails productDetails = productDetailsMap.get(orderItemRequest.productId());

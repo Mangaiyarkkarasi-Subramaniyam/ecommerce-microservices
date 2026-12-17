@@ -48,7 +48,7 @@ public class OrderService {
         return orderResponseList;
     }
 
-    public OrderResponse createOrderOrchestration(OrderRequest orderRequest) {
+    public OrderResponse createOrderOrchestration(OrderRequest orderRequest, String userId) {
         // 1. Extract unique product IDs to fetch from Product Service
         List<Long> productIds = orderRequest.orderItems()
                 .stream()
@@ -103,7 +103,7 @@ public class OrderService {
         }
 
         try{
-            order = orderPersistenceService.createOrder(orderRequest, productDetailsMap);
+            order = orderPersistenceService.createOrder(orderRequest, productDetailsMap, userId);
         }catch(RuntimeException exOutter){
             try{
                 productClient.restoreStockQuantity(buildStockRestoreRequestList(orderRequest));
@@ -166,6 +166,7 @@ public class OrderService {
                 order.getTotalAmount(),
                 order.getCreatedAt(),
                 order.getUpdatedAt(),
+                order.getUserId(),
                 itemResponses);
     }
 

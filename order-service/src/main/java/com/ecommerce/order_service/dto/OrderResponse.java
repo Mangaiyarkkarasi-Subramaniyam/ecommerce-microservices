@@ -13,5 +13,6 @@ public record OrderResponse (
     BigDecimal totalAmount,
     Instant createdAt,
     Instant updatedAt,
+    String userId,
     List<OrderItemResponse> orderItems
 ){} 

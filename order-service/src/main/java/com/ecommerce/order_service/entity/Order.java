@@ -59,6 +59,9 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> orderItems = new ArrayList<>();
 
+    @Column(name="user_id")
+    private String userId;
+
     @Version 
     private Long version;
 
@@ -121,5 +124,13 @@ public class Order {
 
     public Long getVersion() {
         return version;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+    public String getUserId() {
+        return userId;
     }
 }
