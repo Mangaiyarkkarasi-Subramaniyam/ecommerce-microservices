@@ -19,6 +19,8 @@ body:
     - key: scope
       value: openid
       disabled: true
+auth:
+  type: basic
 scripts:
   - type: afterResponse
     code: pm.environment.set("access_token", pm.response.json().access_token);
